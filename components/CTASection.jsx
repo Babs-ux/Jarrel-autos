@@ -44,7 +44,7 @@ export default function CTASection() {
           {/* CTA Button */}
           <div className="mt-6 flex justify-center sm:justify-start">
             <button
-              onClick={() => router.push('/appointment')}
+              onClick={() => router.push('/Contact')}
               className="w-full sm:w-[200px] bg-black text-white px-4 py-4 font-semibold rounded transition hover:opacity-90"
               aria-label="Book now"
             >

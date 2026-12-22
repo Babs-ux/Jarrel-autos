@@ -13,7 +13,7 @@ const manrope = Manrope({
 export default function Review() {
   const reviews = [
     {
-      text: 'JAR&P saved me so much money compared to the dealership quote. They diagnosed my transmission issue quickly and fixed it for half the price. The team was professional, honest, and kept me updated throughout. I\'ll never go anywhere else!',
+      text: 'Jarrel Autos saved me so much money compared to the dealership quote. They diagnosed my transmission issue quickly and fixed it for half the price. The team was professional, honest, and kept me updated throughout. I\'ll never go anywhere else!',
       name: 'Sarah Mitchell',
       occupation: 'Local Business Owner',
     },

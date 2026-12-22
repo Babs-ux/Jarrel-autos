@@ -37,7 +37,7 @@ export default function Hero({ onBook }) {
   }, []);
 
   return (
-    <section id="hero" className="relative w-full h-screen overflow-hidden">
+    <section id="hero" className="relative w-full h-screen overflow-hidden ">
       {/* Crossfade Slideshow */}
       {SLIDE_IMAGES.map((src, index) => (
         <Image
@@ -46,7 +46,7 @@ export default function Hero({ onBook }) {
           alt={`Slide ${index + 1}`}
           fill
           priority={index === 0}
-          className={`object-cover object-[center_top] md:object-center transition-opacity duration-1000 ${
+          className={`w-full aspect-[9/16] md:aspect-video object-cover object-[center_top] md:object-center transition-opacity duration-1000${
             index === currentIndex ? 'opacity-100' : 'opacity-0'
           }`}
         />
