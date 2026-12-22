@@ -1,0 +1,133 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { ArrowUpRight, AlignJustifyIcon } from 'lucide-react';
+import Link from 'next/link';
+
+const Navbar = ({ isAdminPage = false }) => {
+  const router = useRouter();
+  const [isInHero, setIsInHero] = useState(true); // assume starting in hero
+
+  // Smooth scroll to an element if present; otherwise navigate to '/' with hash
+  const scrollToSection = (id, e) => {
+    if (e) e.preventDefault();
+
+    if (typeof document === 'undefined') {
+      router.push(`/#${id}`);
+      return;
+    }
+
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window && window.history) window.history.replaceState(null, '', `#${id}`);
+    } else {
+      router.push(`/#${id}`);
+    }
+  };
+
+  // Observe the hero section: when it's visible -> isInHero true, otherwise false
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+
+    const hero = document.getElementById('hero');
+    if (!hero) {
+      // if no hero element found, default to not-in-hero so nav uses alternate style
+      setIsInHero(false);
+      return;
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          // entry.isIntersecting = hero is visible in viewport
+          setIsInHero(entry.isIntersecting);
+        });
+      },
+      { root: null, threshold: 0.45 } // adjust threshold as desired
+    );
+
+    obs.observe(hero);
+    return () => obs.disconnect();
+  }, []);
+
+  // Determine styling: when user is NOT in hero (isInHero === false) apply alternate look
+  const useAlternate = !isInHero;
+
+  // Logo selection: provide /logo-black.png in public for alternate (light bg) mode
+  const logoSrc = useAlternate ? '/logo-black.png' : '/logo.png';
+
+  // Nav link classes (keep gap-23.5 unchanged)
+  const linkClass = useAlternate
+    ? 'text-black hover:text-gray-400 transition-colors duration-200'
+    : 'text-white/90 hover:text-black transition-colors duration-200';
+
+  // CTA classes
+  const ctaClass = useAlternate
+    ? 'bg-[#000000cc] hover:bg-[#000000] text-white hover:text-white transition-colors duration-500'
+    : 'bg-[#ffffff80] hover:bg-[#ffffffd4] text-white hover:text-black transition-colors duration-500';
+
+  return (
+    <nav className="fixed top-0 left-0 w-full px-4 py-2.5 backdrop-blur-md bg-white/10 border-b border-white/20 shadow-sm z-50">
+      <div className="max-w-7xl mx-auto flex items-center ml-[20px] justify-between h-14">
+        {/* Logo */}
+        <button
+          onClick={(e) => {
+            if (isAdminPage) {
+              router.push('/admin');
+            } else {
+              scrollToSection('hero', e);
+            }
+          }}
+          className="flex items-center gap-2 bg-transparent border-0 p-0"
+          aria-label="Home"
+        >
+          <Image
+            src="/logo.png"
+            alt="Jarell Logo"
+            width={160}
+            height={70}
+            priority
+            className={`h-11 gap-1.5 mr-2.5 w-auto object-contain transition-filter duration-300 ease-in-out ${useAlternate ? 'invert' : ''}`}
+          />
+          {isAdminPage && <span className="text-xs font-extralight">admin</span>}
+        </button>
+
+        {/* Nav links */}
+        <div className="hidden md:flex gap-15 mr-[-60px] justify-center flex-1 pt-1.5">
+          <a href="/#hero" onClick={(e) => scrollToSection('hero', e)} className={linkClass}>
+            Home
+          </a>
+
+          <a href="/#about" onClick={(e) => scrollToSection('about', e)} className={linkClass}>
+            About
+          </a>
+
+          <a href="/#services" onClick={(e) => scrollToSection('services', e)} className={linkClass}>
+            Services
+          </a>
+
+          <a href="/#review" onClick={(e) => scrollToSection('review', e)} className={linkClass}>
+            Reviews
+          </a>
+
+          <Link href="/Contact" className={linkClass}>Contact</Link>
+        </div>
+
+        {/* Appointment CTA */}
+        <div className="flex mr-[-205px] h-19">
+          <a href="/appointment" className={`flex items-center justify-center px-4 py-2 gap-2 h-full ${ctaClass}`}>
+            <span className="text-base font-semibold tracking-wide">CALL US NOW</span>
+            <ArrowUpRight className="h-8 w-8" stroke="currentColor" fill="none" strokeWidth={1} />
+          </a>
+        </div>
+
+        {/* Button for revealing navlinks */}
+      </div>
+    </nav>
+  );
+};
+
+export default Navbar;
